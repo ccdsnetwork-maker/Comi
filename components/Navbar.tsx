@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Menu, X, ChevronDown, HeartHandshake } from "lucide-react"
+import { Menu, X, ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ministries } from "@/data/ministries"
@@ -100,12 +100,17 @@ export default function Navbar() {
               Downloads
             </Link>
 
-            {/* PARTNER WITH US */}
             <Link
-              href="/partner"
-              className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2.5 text-sm font-semibold text-[#F0D477] transition hover:bg-[#D4AF37] hover:text-[#071B4D]"
+              href="/team-lead"
+              className="text-sm text-white/80 transition hover:text-[#D4AF37]"
             >
-              <HeartHandshake size={16} />
+              Team Lead
+            </Link>
+
+            <Link
+              href="/partner-with-us"
+              className="text-sm text-white/80 transition hover:text-[#D4AF37]"
+            >
               Partner With Us
             </Link>
 
@@ -177,13 +182,19 @@ export default function Navbar() {
                   Downloads
                 </Link>
 
-                {/* MOBILE PARTNER LINK */}
                 <Link
-                  href="/partner"
+                  href="/team-lead"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-xl bg-[#D4AF37]/10 px-4 py-3 font-semibold text-[#F0D477] hover:bg-[#D4AF37] hover:text-[#071B4D]"
+                  className="block rounded-xl px-4 py-3 text-white/80 hover:bg-white/10"
                 >
-                  <HeartHandshake size={18} />
+                  Team Lead
+                </Link>
+
+                <Link
+                  href="/partner-with-us"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-white/80 hover:bg-white/10"
+                >
                   Partner With Us
                 </Link>
 

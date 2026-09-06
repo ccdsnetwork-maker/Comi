@@ -1,16 +1,9 @@
+
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import {
-  ArrowDownToLine,
-  CalendarDays,
-  Download,
-  FileAudio,
-  Loader2,
-  Play,
-  Video,
-} from "lucide-react"
+import { Download, FileAudio, Loader2 } from "lucide-react"
+import { SiVlcmediaplayer } from "react-icons/si"
 
 type MediaItem = {
   id: string
@@ -46,7 +39,9 @@ type Programme = {
 
 export default function DownloadsPage() {
   const [audio, setAudio] = useState<AudioItem[]>([])
-  const [programmes, setProgrammes] = useState<Programme[]>([])
+  const [videos, setVideos] = useState<
+    Array<MediaItem & { programme: Programme }>
+  >([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -58,17 +53,12 @@ export default function DownloadsPage() {
 
         const [audioResponse, programmesResponse] =
           await Promise.all([
-            fetch("/api/audio", {
-              cache: "no-store",
-            }),
-            fetch("/api/programmes", {
-              cache: "no-store",
-            }),
+            fetch("/api/audio"),
+            fetch("/api/programmes"),
           ])
 
         const audioData = await audioResponse.json()
-        const programmesData =
-          await programmesResponse.json()
+        const programmesData = await programmesResponse.json()
 
         if (!audioResponse.ok) {
           throw new Error(
@@ -79,20 +69,25 @@ export default function DownloadsPage() {
         if (!programmesResponse.ok) {
           throw new Error(
             programmesData.error ||
-              "Unable to load programme videos."
+              "Unable to load programmes."
           )
         }
 
         setAudio(audioData.audio || [])
 
-        setProgrammes(
-          (programmesData.programmes || []).filter(
-            (programme: Programme) =>
-              programme.published !== false &&
-              Array.isArray(programme.videos) &&
-              programme.videos.length > 0
+        const programmes: Programme[] =
+          programmesData.programmes || []
+
+        const programmeVideos = programmes
+          .filter((programme) => programme.published !== false)
+          .flatMap((programme) =>
+            (programme.videos || []).map((video) => ({
+              ...video,
+              programme,
+            }))
           )
-        )
+
+        setVideos(programmeVideos)
       } catch (err) {
         console.error("Load downloads error:", err)
 
@@ -109,32 +104,25 @@ export default function DownloadsPage() {
     loadDownloads()
   }, [])
 
-  const videos = programmes.flatMap((programme) =>
-    (programme.videos || []).map((video) => ({
-      ...video,
-      programme,
-    }))
-  )
-
   return (
-    <main className="min-h-screen bg-[#07111F] text-white">
+    <main className="min-h-screen bg-[#071B4D] text-white">
       {/* HERO */}
-      <section className="relative overflow-hidden px-4 pb-16 pt-36 sm:px-6">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.14),transparent_35%)]" />
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#071B4D] pt-32">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.16),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(212,175,55,0.12),transparent_35%)]" />
 
-        <div className="relative mx-auto max-w-6xl">
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-3xl">
-            <p className="mb-4 text-sm font-bold uppercase tracking-[0.25em] text-[#D4AF37]">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-[#D4AF37]">
               COMI MEDIA LIBRARY
             </p>
 
-            <h1 className="text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
               Downloads
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/60 sm:text-lg">
               Access sermons, teachings, messages and
-              programme videos from Continental Outreach
+              programme media from Continental Outreach
               Ministries International.
             </p>
           </div>
@@ -142,252 +130,130 @@ export default function DownloadsPage() {
       </section>
 
       {/* CONTENT */}
-      <section className="px-4 pb-20 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
-              <div className="flex items-center gap-3 text-white/60">
-                <Loader2
-                  size={24}
-                  className="animate-spin text-[#D4AF37]"
-                />
-                Loading media...
+      <section className="mx-auto max-w-[1800px] px-3 py-12 sm:px-6 lg:px-8 lg:py-16">
+        {loading ? (
+          <div className="flex min-h-[300px] items-center justify-center">
+            <Loader2
+              size={32}
+              className="animate-spin text-[#D4AF37]"
+            />
+          </div>
+        ) : error ? (
+          <div className="rounded-3xl border border-red-400/20 bg-red-500/10 p-8 text-center">
+            <p className="font-semibold text-red-200">
+              {error}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-14">
+            {/* AUDIO */}
+            <section>
+              <div className="mb-6">
+                <h2 className="text-2xl font-black sm:text-3xl">
+                  Audio
+                </h2>
+
+                <p className="mt-2 text-sm text-white/50">
+                  Download sermons, teachings and messages.
+                </p>
               </div>
-            </div>
-          ) : error ? (
-            <div className="rounded-3xl border border-red-400/20 bg-red-500/10 p-8 text-center">
-              <p className="font-semibold text-red-200">
-                {error}
-              </p>
 
-              <button
-                onClick={() => window.location.reload()}
-                className="mt-5 rounded-xl bg-[#D4AF37] px-5 py-3 font-bold text-[#071B4D]"
-              >
-                Try Again
-              </button>
-            </div>
-          ) : (
-            <>
-              {/* AUDIO */}
-              <section>
-                <div className="mb-7">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF37] text-[#071B4D]">
-                      <FileAudio size={21} />
-                    </div>
+              {audio.length === 0 ? (
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
+                  <FileAudio
+                    size={32}
+                    className="mx-auto mb-3 text-white/30"
+                  />
 
-                    <div>
-                      <h2 className="text-2xl font-bold sm:text-3xl">
-                        Audio
-                      </h2>
-
-                      <p className="text-sm text-white/40">
-                        Sermons, teachings and messages
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-sm text-white/40">
+                    No audio files available.
+                  </p>
                 </div>
-
-                {audio.length === 0 ? (
-                  <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center">
-                    <FileAudio
-                      size={38}
-                      className="mx-auto mb-3 text-white/25"
-                    />
-
-                    <p className="font-semibold">
-                      No audio available yet.
-                    </p>
-
-                    <p className="mt-1 text-sm text-white/40">
-                      New audio materials will appear here
-                      when they are uploaded.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid gap-5">
-                    {audio.map((item) => (
-                      <article
-                        key={item.id}
-                        className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 transition hover:bg-white/[0.07] sm:p-6"
-                      >
-                        <div className="flex flex-col gap-5">
-                          <div className="flex gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D4AF37]/10 text-[#D4AF37]">
-                              <FileAudio size={22} />
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-lg font-bold">
-                                {item.title}
-                              </h3>
-
-                              {item.description && (
-                                <p className="mt-1 text-sm leading-6 text-white/50">
-                                  {item.description}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          <audio
-                            controls
-                            preload="metadata"
-                            src={item.url}
-                            className="w-full"
-                          >
-                            Your browser does not support
-                            audio playback.
-                          </audio>
-
-                          <div>
-                            <a
-                              href={item.url}
-                              download
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-3 text-sm font-bold text-[#071B4D] transition hover:bg-[#F0D477] sm:w-auto"
-                            >
-                              <Download size={17} />
-                              Download Audio
-                            </a>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {/* VIDEOS */}
-              <section className="mt-16">
-                <div className="mb-7">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF37] text-[#071B4D]">
-                      <Video size={21} />
-                    </div>
-
-                    <div>
-                      <h2 className="text-2xl font-bold sm:text-3xl">
-                        Programme Videos
-                      </h2>
-
-                      <p className="text-sm text-white/40">
-                        Watch and download videos from our
-                        programmes
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {videos.length === 0 ? (
-                  <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center">
-                    <Video
-                      size={38}
-                      className="mx-auto mb-3 text-white/25"
-                    />
-
-                    <p className="font-semibold">
-                      No programme videos available yet.
-                    </p>
-
-                    <p className="mt-1 text-sm text-white/40">
-                      Programme videos uploaded by the
-                      administrators will appear here.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    {videos.map((video) => (
-                      <article
-                        key={`${video.programme.id}-${video.id}`}
-                        className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05]"
-                      >
-                        <div className="aspect-video bg-black">
-                          <video
-                            controls
-                            preload="metadata"
-                            src={video.url}
-                            className="h-full w-full object-contain"
-                          >
-                            Your browser does not support
-                            video playback.
-                          </video>
-                        </div>
-
-                        <div className="p-5">
-                          <div className="mb-4 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/10 text-[#D4AF37]">
-                              <Play size={18} />
-                            </div>
-
-                            <div className="min-w-0">
-                              <h3 className="font-bold">
-                                {video.title ||
-                                  video.caption ||
-                                  video.programme.title}
-                              </h3>
-
-                              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/40">
-                                <span className="flex items-center gap-1.5">
-                                  <CalendarDays size={13} />
-                                  {video.programme.date}
-                                </span>
-
-                                <span>
-                                  {video.programme.title}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <a
-                            href={video.url}
-                            download
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 px-5 py-3 text-sm font-bold transition hover:bg-white/15"
-                          >
-                            <ArrowDownToLine size={17} />
-                            Download Video
-                          </a>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {/* EMPTY STATE */}
-              {audio.length === 0 &&
-                videos.length === 0 && (
-                  <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.04] p-10 text-center">
-                    <Download
-                      size={42}
-                      className="mx-auto mb-4 text-[#D4AF37]"
-                    />
-
-                    <h2 className="text-xl font-bold">
-                      Media library is being prepared
-                    </h2>
-
-                    <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-white/40">
-                      Check back soon for sermons, teachings,
-                      audio messages and programme videos.
-                    </p>
-
-                    <Link
-                      href="/"
-                      className="mt-6 inline-flex rounded-xl bg-[#D4AF37] px-5 py-3 font-bold text-[#071B4D]"
+              ) : (
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-10">
+                  {audio.map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.url}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-[135px] flex-col items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] p-2 text-center transition hover:-translate-y-1 hover:border-[#D4AF37]/40 hover:bg-white/[0.09] sm:min-h-[150px] sm:rounded-2xl sm:p-3"
                     >
-                      Return Home
-                    </Link>
-                  </div>
-                )}
-            </>
-          )}
-        </div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] sm:h-12 sm:w-12">
+                        <FileAudio size={23} />
+                      </div>
+
+                      <p className="mt-2 line-clamp-3 w-full break-words text-[11px] font-bold leading-4 text-white sm:text-xs sm:leading-5">
+                        {item.title || "Audio Resource"}
+                      </p>
+
+                      <span className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg bg-[#D4AF37] px-2 py-2 text-[10px] font-black text-[#071B4D] transition group-hover:bg-[#F0D477] sm:rounded-xl sm:text-xs">
+                        <Download size={13} />
+                        Download
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* VIDEO */}
+            <section>
+              <div className="mb-6">
+                <h2 className="text-2xl font-black sm:text-3xl">
+                  Video
+                </h2>
+
+                <p className="mt-2 text-sm text-white/50">
+                  Download programme videos and other ministry media.
+                </p>
+              </div>
+
+              {videos.length === 0 ? (
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
+                  <SiVlcmediaplayer
+                    size={34}
+                    className="mx-auto mb-3 text-white/30"
+                  />
+
+                  <p className="text-sm text-white/40">
+                    No video files available.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-10">
+                  {videos.map((item) => (
+                    <a
+                      key={`${item.programme.id}-${item.id}`}
+                      href={item.url}
+                      download
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-[135px] flex-col items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] p-2 text-center transition hover:-translate-y-1 hover:border-[#D4AF37]/40 hover:bg-white/[0.09] sm:min-h-[150px] sm:rounded-2xl sm:p-3"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA] sm:h-12 sm:w-12">
+                        <SiVlcmediaplayer size={25} />
+                      </div>
+
+                      <p className="mt-2 line-clamp-3 w-full break-words text-[11px] font-bold leading-4 text-white sm:text-xs sm:leading-5">
+                        {item.title ||
+                          item.caption ||
+                          item.programme.title ||
+                          "Programme Video"}
+                      </p>
+
+                      <span className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg bg-[#D4AF37] px-2 py-2 text-[10px] font-black text-[#071B4D] transition group-hover:bg-[#F0D477] sm:rounded-xl sm:text-xs">
+                        <Download size={13} />
+                        Download
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
       </section>
     </main>
   )

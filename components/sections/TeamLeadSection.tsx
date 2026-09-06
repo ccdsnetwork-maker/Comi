@@ -2,9 +2,8 @@
 
 import { motion } from "framer-motion"
 import {
-  Music2,
-  UserRound,
   Landmark,
+  UserRound,
 } from "lucide-react"
 import {
   FaFacebookF,
@@ -18,7 +17,7 @@ export default function TeamLeadSection() {
   return (
     <section className="relative overflow-hidden bg-white px-6 py-24 lg:px-8">
       <div className="absolute left-0 top-20 h-80 w-80 rounded-full bg-[#3B82F6]/10 blur-3xl" />
-      <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[#D4AF37]/10 blur-3xl" />
+      <div className="absolute right-0 bottom-0 h-80 w-80 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl">
         <div className="mb-14 text-center">
@@ -32,7 +31,7 @@ export default function TeamLeadSection() {
 
           <p className="mx-auto mt-5 max-w-2xl text-slate-500">
             The man entrusted with leading the various expressions of God
-            represented through this ministry.
+            detailed on this website.
           </p>
         </div>
 
@@ -43,10 +42,14 @@ export default function TeamLeadSection() {
           className="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-slate-50 shadow-xl"
         >
           <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-            <div className="flex min-h-[420px] items-center justify-center bg-[#071B4D] p-10">
+            <div className="flex min-h-[500px] items-center justify-center bg-[#071B4D] p-8 sm:p-10">
               <div className="text-center">
-                <div className="mx-auto flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border-4 border-[#D4AF37]/40 bg-white/10 shadow-2xl">
-                  <UserRound size={90} className="text-[#D4AF37]" />
+                <div className="mx-auto h-64 w-64 overflow-hidden rounded-full border-4 border-[#D4AF37]/50 bg-white shadow-2xl sm:h-80 sm:w-80">
+                  <img
+                    src="/images/Bab.jpg"
+                    alt="Timothy Kolawole Babalola"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
                 <p className="mt-7 text-xs font-bold uppercase tracking-[0.3em] text-[#D4AF37]">
@@ -69,23 +72,23 @@ export default function TeamLeadSection() {
                 I am a Son of God, ordained and commissioned to raise a
                 generation of spiritual giants and ignite the world through
                 the word of God, sound doctrine, and transforming lives
-                according to God&apos;s will and pattern.
+                according to God's will and pattern.
               </p>
 
               <p className="mt-6 leading-8 text-slate-600">
-                I am envisioned and sent to raise a generation of
-                spiritual/holy leaders in the Church and the Marketplace.
+                I am envisioned and sent to raise a generation of spiritual/holy
+                leaders in the Church and the Marketplace.
               </p>
 
               <p className="mt-6 leading-8 text-slate-600">
-                My journey of faith has been filled with divine guidance,
-                and I will be glad to lead you through the obscurity and
-                uncertainties of life.
+                My journey of faith has been filled with divine guidance, and I
+                will be glad to lead you through the obscurity and uncertainties
+                of life.
               </p>
 
               <div className="mt-9 border-t border-slate-200 pt-8">
                 <p className="font-bold text-[#071B4D]">
-                  Follow me on social media
+                  Kindly follow me on my social media handles
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-3">

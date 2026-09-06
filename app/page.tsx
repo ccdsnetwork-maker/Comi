@@ -258,9 +258,6 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <p className="text-lg font-bold tracking-wide text-white">
-                    COMI
-                  </p>
                   <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37]">
                     Continental Outreach Ministries Int&apos;l
                   </p>
