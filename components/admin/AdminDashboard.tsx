@@ -1465,7 +1465,7 @@ function ProgrammeItem({
 
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             <label
-              className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/10 px-4 py-4 font-semibold transition hover:bg-white/15 ${
+              className={`relative flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/10 bg-white/10 px-4 py-4 font-semibold transition hover:bg-white/15 ${
                 uploadingType === "photo" ? "pointer-events-none opacity-50" : ""
               }`}
             >
@@ -1477,7 +1477,7 @@ function ProgrammeItem({
               <input
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 disabled={uploadingType === "photo" || photos.length >= 5}
                 onChange={async (event) => {
                   const file = event.target.files?.[0]
