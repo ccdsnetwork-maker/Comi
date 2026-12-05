@@ -402,75 +402,95 @@ export default function AdminDashboard({
     try {
       setUploadingType(type)
 
-      const response = await fetch(
-        `/api/admin/programmes/${programme.id}/media`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            type,
-            url,
-            publicId: publicId || "",
-          }),
-        }
-      )
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 30000)
 
-      const data = await response.json()
+      let response: Response
+
+      try {
+        response = await fetch(
+          `/api/admin/programmes/${programme.id}/media`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            signal: controller.signal,
+            body: JSON.stringify({
+              type,
+              url,
+              publicId: publicId || "",
+            }),
+          }
+        )
+      } finally {
+        clearTimeout(timeout)
+      }
+
+      let data: any
+
+      try {
+        data = await response.json()
+      } catch {
+        throw new Error("The server returned an invalid response.")
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to save media.")
+        throw new Error(data.error || "Unable to save media to COMI.")
       }
+
+      if (!data.media) {
+        throw new Error("The server did not confirm the saved media.")
+      }
+
+      const updatedProgramme = {
+        ...programme,
+        photos:
+          type === "photo"
+            ? [...(programme.photos || []), data.media]
+            : programme.photos || [],
+        videos:
+          type === "video"
+            ? [...(programme.videos || []), data.media]
+            : programme.videos || [],
+        photoCount:
+          type === "photo" ? currentPhotos + 1 : currentPhotos,
+        videoCount:
+          type === "video" ? currentVideos + 1 : currentVideos,
+      }
+
+      setProgrammes((current) =>
+        current.map((item) =>
+          item.id === programme.id ? updatedProgramme : item
+        )
+      )
+
+      setSelectedProgramme((current) =>
+        current?.id === programme.id ? updatedProgramme : current
+      )
+
+      setEditingProgramme((current) =>
+        current?.id === programme.id ? updatedProgramme : current
+      )
 
       setSuccess(
         type === "photo"
-          ? "Picture uploaded successfully."
-          : "Video uploaded successfully."
+          ? "Picture uploaded and saved successfully."
+          : "Video uploaded and saved successfully."
       )
-
-      await loadProgrammes()
-
-      const refreshed = await fetch(
-        `/api/admin/programmes/${programme.id}`,
-        {
-          credentials: "include",
-        }
-      )
-
-      const refreshedData = await refreshed.json()
-
-      if (refreshed.ok) {
-        const updatedProgramme = refreshedData.programme
-
-        setSelectedProgramme(updatedProgramme)
-
-        // IMPORTANT:
-        // ProgrammeItem receives its programme from the programmes array.
-        // Updating only selectedProgramme leaves the visible card stale.
-        setProgrammes((current) =>
-          current.map((item) =>
-            item.id === updatedProgramme.id
-              ? updatedProgramme
-              : item
-          )
-        )
-
-        // Keep the programme being edited synchronized too.
-        setEditingProgramme((current) =>
-          current?.id === updatedProgramme.id
-            ? updatedProgramme
-            : current
-        )
-      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save media.")
+      setError(
+        err instanceof Error
+          ? err.name === "AbortError"
+            ? "Saving timed out. Please check your connection and try again."
+            : err.message
+          : "Unable to save media."
+      )
     } finally {
       setUploadingType(null)
     }
   }
-
 
   async function deleteMedia(
     programme: Programme,
@@ -1505,13 +1525,26 @@ function ProgrammeItem({
                     const cloudinaryName =
                       process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 
-                    const uploadResponse = await fetch(
-                      `https://api.cloudinary.com/v1_1/${cloudinaryName}/image/upload`,
-                      {
-                        method: "POST",
-                        body: formData,
-                      }
+                    const uploadController = new AbortController()
+                    const uploadTimeout = setTimeout(
+                      () => uploadController.abort(),
+                      120000
                     )
+
+                    let uploadResponse: Response
+
+                    try {
+                      uploadResponse = await fetch(
+                        `https://api.cloudinary.com/v1_1/${cloudinaryName}/image/upload`,
+                        {
+                          method: "POST",
+                          body: formData,
+                          signal: uploadController.signal,
+                        }
+                      )
+                    } finally {
+                      clearTimeout(uploadTimeout)
+                    }
 
                     const uploadData = await uploadResponse.json()
 
