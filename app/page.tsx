@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 import Navbar from "@/components/Navbar"
+import ProgrammeEngagement from "@/components/programmes/ProgrammeEngagement"
 import { ministries } from "@/data/ministries"
 
 const icons = [Globe2, Flame, Users]
@@ -145,6 +146,7 @@ function ProgramsSection() {
             </p>
           </div>
         ) : (
+          <>
           <article className="mt-12 overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.07] shadow-2xl backdrop-blur-xl">
             <div className="grid lg:grid-cols-2">
               {(() => {
@@ -213,6 +215,15 @@ function ProgramsSection() {
               </div>
             </div>
           </article>
+
+          <ProgrammeEngagement
+            key={programme.id}
+            programmeId={programme.id}
+            title={programme.title}
+            description={programme.description}
+            imageUrl={programme.coverImage || programme.photos?.[0]?.url}
+          />
+          </>
         )}
       </div>
     </section>

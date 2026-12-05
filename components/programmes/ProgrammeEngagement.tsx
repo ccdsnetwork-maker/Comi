@@ -154,7 +154,7 @@ export default function ProgrammeEngagement({
   }
 
   function getShareUrl() {
-    return window.location.href
+    return `${window.location.origin}/programmes/${encodeURIComponent(programmeId)}`
   }
 
   function getShareText() {
@@ -234,7 +234,7 @@ export default function ProgrammeEngagement({
   }
 
   const encodedUrl = typeof window !== "undefined"
-    ? encodeURIComponent(window.location.href)
+    ? encodeURIComponent(getShareUrl())
     : ""
 
   const encodedText = encodeURIComponent(getShareText())
